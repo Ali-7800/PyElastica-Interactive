@@ -1,11 +1,12 @@
 """The look that all simulations share."""
 
+import numpy as np
 import plotly.graph_objects as go
-from svt import Scene, SphereSweep
+from svt import Cone, Cylinder, Scene, SphereSweep
 
 UP = (0, 0, 1)  # PyElastica simulations here use z as the vertical axis
 ROD_COLOR = (0x8F / 255, 0x86 / 255, 0xCC / 255)
-PALETTE = ("#6a5fc1", "#d9622b")
+PALETTE = ("#6a5fc1", "#d9622b", "#1a9988")
 
 
 def make_scene(cameras, light=(4, -6, 12)):
@@ -49,6 +50,29 @@ def rod_object(name, rod, color=ROD_COLOR, step=1):
     sweep.finish.specular = 0.2
     sweep.finish.phong = 0
     return sweep
+
+
+def arrow_objects(name, start, vector, color, radius):
+    """Return the shaft and the head of an arrow, as objects for a scene.
+
+    `start` and `vector`, which goes from the start to the tip, are functions of
+    time. `radius` is that of the shaft.
+    """
+
+    def neck(time):
+        length = np.linalg.norm(vector(time))
+        return start(time) + vector(time) * (1 - min(6 * radius / length, 0.5))
+
+    shaft = Cylinder(f"{name}_shaft", start, neck, radius)
+    head = Cone(
+        f"{name}_head", neck, 2.5 * radius, lambda time: start(time) + vector(time), 0
+    )
+    for part in (shaft, head):
+        part.color = list(color)
+        part.finish.ambient = 0.35
+        part.finish.specular = 0.2
+        part.finish.phong = 0
+    return [shaft, head]
 
 
 def make_figure(times, curves, y_title):

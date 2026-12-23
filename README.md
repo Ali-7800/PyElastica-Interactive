@@ -43,13 +43,17 @@ Open `index.html` to see the result. No server is needed.
    save_recording("simulations/my_group/my_case.npz", times, {"rod": (position, radius)})
    ```
 
-   PyElastica stores one radius per element, so interpolate it to the nodes first. A file can hold several rods.
+   PyElastica stores one radius per element, so interpolate it to the nodes first. A file can hold several rods. Other quantities over time, such as an energy, go in the optional `quantities`, and `load_quantities` reads them.
 
 2. Write `simulations/my_group/my_case.py` with a function `build` that returns an `svt.Dashboard`. `simulations/self-contact/knot.py` is a short example. Code that several simulations share goes in a file whose name starts with an underscore.
 
 3. Add `my_group/my_case` to `SECTIONS` in `build.py`, and build.
 
 `svt.Dashboard` normally needs a running Python server. `interactive/export.py` writes the same page as plain files, so scenes, plotly and matplotlib plots, images and Markdown text work on the website, but LaTeX and Dash callbacks do not.
+
+## Recording the knot again
+
+The knot is PyElastica's own [KnotCase](https://github.com/GazzolaLab/PyElastica/tree/master/examples/KnotCase) example. `simulations/self-contact/_record_knot.py` runs that example as it is and saves its results. The command is at the top of the file. Then build `self-contact/knot`.
 
 ## Updating SVT
 

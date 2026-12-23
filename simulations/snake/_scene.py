@@ -20,9 +20,11 @@ RED = "#c8323c"
 ANISOTROPIC_GROUND = [0.86, 0.87, 0.89]
 ISOTROPIC_GROUND = [0.94, 0.92, 0.72]
 
-# Thresholds on H1 in N, as in the paper: Hs and Hr
+# Thresholds on H1 in N, with the names of the paper. It gives the values of Hs
+# and Hr. Hi is read from its Figure 5c.
 H_SWITCH = 0.375
 H_RAISE = 0.4375
+H_ISOTROPIC = 0.2
 
 
 def rgb(color):

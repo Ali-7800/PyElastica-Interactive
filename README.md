@@ -64,8 +64,7 @@ The pages under Snake Learning show the cases of [Zhang et al., Advanced Science
 | `homogeneous` | `snake/homogeneous` | 2f |
 | `court_I` to `court_IV` | `snake/courts` | 3 |
 | `asphalt` | `snake/asphalt` | 4a, target 1 |
-
-`snake/sand_and_gravel` shows the terrain of Figure 5 with an earlier recording, which this script does not make.
+| `sand_and_gravel` | `snake/sand_and_gravel` | 5, with stiffer gravel and another target |
 
 ## Updating SVT
 

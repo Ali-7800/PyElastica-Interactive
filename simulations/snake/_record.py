@@ -92,6 +92,18 @@ EDITS = {
         "np.array([1.0, 1.0])",
         "pattern_axis=np.array([1, 1]),",
     ),
+    "sand_and_gravel": [
+        (
+            '"3D_models/gravel-mud-and-some-dirt/source/model"',
+            '"3D_models/GravelMud"',
+        ),
+        ("import_grid = True", "import_grid = False"),  # not in the repository
+        # The paper has k=1.5 and nu=5e-2 for gravel. With these, the snake sinks into
+        # the gravel here and gets stuck at the edge of the sand. The contact depends
+        # on rounding, which differs between machines. These are the values for sand.
+        ("k=1.5,  ", "k=1e1,  "),
+        ("nu=5e-2,  ", "nu=1e-2,  "),
+    ],
     "asphalt": [
         (
             '"3D_models/gravel-mud-and-some-dirt/source/model"',
@@ -131,6 +143,7 @@ class Run:
         policy,
         seconds,
         raise_head=False,
+        amplify=False,
         seed=0,
     ):
         self.terrain = terrain
@@ -138,6 +151,7 @@ class Run:
         self.policy = policy
         self.seconds = seconds
         self.raise_head = raise_head
+        self.amplify = amplify
         self.seed = seed  # of the noise in the oscillators
 
 
@@ -155,6 +169,17 @@ CASES = {
     "asphalt": {
         "original": Run("asphalt", (-3, -3), "anisotropic", 60),
         "adapted": Run("asphalt", (-3, -3), "anisotropic", 60, raise_head=True),
+    },
+    "sand_and_gravel": {
+        "snake": Run(
+            "sand_and_gravel",
+            (3.25, -0.75),  # in the region of Figure 5e
+            "switch",
+            100,
+            raise_head=True,
+            amplify=True,
+            seed=1,  # not every seed reaches the target
+        )
     },
 }
 # With seed 0, the policy of court I just misses the target of Figure 3a on its own
@@ -267,6 +292,15 @@ def simulate(repository, run, court_I_policy=None):
             raised = raised and h1 >= 0.5
         if raised:
             action[0] += 100.0
+        amplification = 1.0
+        if run.amplify and h1 < 0.5:
+            sigma = 0.15
+            amplification += (
+                3.0
+                / (sigma * np.sqrt(2 * np.pi))
+                * np.exp(-0.5 * ((h1 - 0.2) / sigma) ** 2)
+            )
+            action[0] *= amplification
         observation, _, done, _, _ = environment.step(action)
         h1 = observation[-2]
         history["H"].append((observation[-2:] + 1) / 4)

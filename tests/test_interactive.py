@@ -1,0 +1,85 @@
+import numpy as np
+import plotly.graph_objects as go
+import pytest
+from dash import dcc
+from svt import Dashboard, Scene, Sphere
+
+import build
+from interactive import export_dashboard, load_gltf, load_recording, save_recording
+
+
+def test_recording_round_trip(tmp_path):
+    times = np.linspace(0, 1, 5)
+    position = np.random.default_rng(0).random((5, 3, 7))
+    radius = np.full((5, 7), 0.1)
+    save_recording(tmp_path / "case.npz", times, {"a_rod": (position, radius)})
+    rod = load_recording(tmp_path / "case.npz")["a_rod"]
+    np.testing.assert_array_equal(rod.times, times)
+    np.testing.assert_allclose(rod.position, position, atol=1e-6)
+    np.testing.assert_allclose(rod.radius, radius, atol=1e-6)
+    assert rod.frame(0.3) == 1
+
+
+def test_recording_rejects_element_radii(tmp_path):
+    with pytest.raises(ValueError, match="n_points"):
+        save_recording(
+            tmp_path / "case.npz",
+            [0, 1],
+            {"rod": (np.zeros((2, 3, 7)), np.zeros((2, 6)))},
+        )
+
+
+@pytest.mark.parametrize("reflect", [1, -1])
+def test_gltf_placement_keeps_normals_and_faces_consistent(reflect):
+    path = build.ROOT / "assets" / "gravel" / "scene.gltf"
+    original = load_gltf(path, "gravel")[0]
+    orientation = np.diag([1, 1, reflect])
+    placed = load_gltf(path, "gravel", 2, orientation, [1, 2, 3])[0]
+    np.testing.assert_allclose(
+        placed.vertices(0).T,
+        2 * original.vertices(0).T @ orientation + [1, 2, 3],
+        atol=1e-5,
+    )
+    corners = placed.vertices(0)[:, placed.faces_indices(0).astype(int)]
+    across = np.cross(
+        corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0], axis=0
+    )
+    normals = placed.vertex_normals(0)[:, placed.faces_indices(0)[0].astype(int)]
+    assert ((across * normals).sum(axis=0) > 0).mean() > 0.95
+
+
+def test_export_writes_a_page_without_server(tmp_path):
+    scene = Scene()
+    scene.append(Sphere("ball", position=[0, 0, 0], radius=1))
+    dashboard = Dashboard("Balls & more")
+    dashboard.add_text("Some **bold** text")
+    dashboard.add_scene(scene, [0, 1], title="Ball")
+    figure = go.Figure(go.Scatter(x=[0, 1], y=[0, 1], name="</script>"))
+    dashboard.add_plot(figure, follow_time=True, time_scale=2)
+
+    path = tmp_path / "pages" / "ball.html"
+    path.parent.mkdir()
+    export_dashboard(dashboard, path, tmp_path / "shared", tmp_path / "index.html")
+    page = path.read_text(encoding="utf-8")
+    assert "<h1>Balls &amp; more</h1>" in page
+    assert "<strong>bold</strong>" in page
+    assert 'src="ball_files/0.html"' in page and "/svt-files/" not in page
+    assert 'data-time-scale="2"' in page or 'data-time-scale="2.0"' in page
+    assert page.count("</script>") == 3  # two shared scripts and the plot
+    assert 'href="../index.html"' in page and 'src="../shared/dashboard.js"' in page
+    assert "Ball" in (tmp_path / "pages" / "ball_files" / "0.html").read_text("utf-8")
+
+
+def test_export_rejects_components_that_need_a_server(tmp_path):
+    dashboard = Dashboard("Controls")
+    dashboard.add_component(dcc.Dropdown(["a", "b"]))
+    with pytest.raises(TypeError, match="Dropdown"):
+        export_dashboard(dashboard, tmp_path / "a.html", tmp_path, tmp_path / "i.html")
+
+
+@pytest.mark.parametrize("name", build.SIMULATIONS)
+def test_every_simulation_is_built_and_listed(name):
+    page = build.ROOT / "simulations" / f"{name}.html"
+    assert page.exists() and page.with_suffix(".py").exists()
+    index = (build.ROOT / "index.html").read_text(encoding="utf-8")
+    assert f'href="simulations/{name}.html"' in index

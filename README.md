@@ -1,1 +1,60 @@
 # PyElastica-Interactive
+
+Interactive dashboards of [PyElastica](https://github.com/GazzolaLab/PyElastica) simulations, built with [SVT](https://github.com/Ali-7800/SVT).
+
+**[Open the simulations](https://gazzolalab.github.io/PyElastica-Interactive/index.html)**
+
+## Structure
+
+```
+build.py                 builds the pages and lists the simulations in the index
+interactive/             shared code: recordings, scene and plot style, terrain, export
+simulations/<group>/
+    <name>.py            defines the dashboard
+    <name>.npz           recorded simulation
+    <name>.html          built page, with its scenes in <name>_files/
+assets/                  terrain models, and the styles and scripts of the site
+index.html               built list of all simulations
+```
+
+The website serves the files in this repository as they are, so commit the built pages too.
+
+## Building
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
+
+```bash
+uv run python build.py                           # build everything
+uv run python build.py snake/sand_and_gravel     # build one page
+uv run python build.py --serve monocoil/passive  # try one as a live SVT dashboard
+uv run pytest                                    # run the tests
+```
+
+Open `index.html` to see the result. No server is needed.
+
+## Adding a simulation
+
+1. Record it in a PyElastica callback, and save the result with `save_recording`:
+
+   ```python
+   from interactive import save_recording
+
+   # position: (n_frames, 3, n_nodes), radius: (n_frames, n_nodes)
+   save_recording("simulations/my_group/my_case.npz", times, {"rod": (position, radius)})
+   ```
+
+   PyElastica stores one radius per element, so interpolate it to the nodes first. A file can hold several rods.
+
+2. Write `simulations/my_group/my_case.py` with a function `build` that returns an `svt.Dashboard`. `simulations/self-contact/knot.py` is a short example. Code that several simulations share goes in a file whose name starts with an underscore.
+
+3. Add `my_group/my_case` to `SECTIONS` in `build.py`, and build.
+
+`svt.Dashboard` normally needs a running Python server. `interactive/export.py` writes the same page as plain files, so scenes, plotly and matplotlib plots, images and Markdown text work on the website, but LaTeX and Dash callbacks do not.
+
+## Updating SVT
+
+The version of SVT is the commit in `pyproject.toml`. Change it, run `uv lock`, and build all pages again.
+
+## Credits
+
+The terrain models are by Jukka Alander (gravel) and valentinaferal (sand), under CC BY 4.0. See `assets/gravel/license.txt` and `assets/sand/license.txt`.

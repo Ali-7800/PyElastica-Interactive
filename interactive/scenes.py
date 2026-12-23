@@ -5,7 +5,7 @@ from svt import Scene, SphereSweep
 
 UP = (0, 0, 1)  # PyElastica simulations here use z as the vertical axis
 ROD_COLOR = (0x8F / 255, 0x86 / 255, 0xCC / 255)
-PALETTE = ("#6a5fc1", "#d9622b")
+PALETTE = ("#6a5fc1", "#d9622b", "#1a9988")
 
 
 def make_scene(cameras, light=(4, -6, 12)):

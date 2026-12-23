@@ -5,7 +5,13 @@ from dash import dcc
 from svt import Dashboard, Scene, Sphere
 
 import build
-from interactive import export_dashboard, load_gltf, load_recording, save_recording
+from interactive import (
+    export_dashboard,
+    load_curves,
+    load_gltf,
+    load_recording,
+    save_recording,
+)
 
 
 def test_recording_round_trip(tmp_path):
@@ -18,6 +24,16 @@ def test_recording_round_trip(tmp_path):
     np.testing.assert_allclose(rod.position, position, atol=1e-6)
     np.testing.assert_allclose(rod.radius, radius, atol=1e-6)
     assert rod.frame(0.3) == 1
+
+
+def test_recording_keeps_curves_apart_from_rods(tmp_path):
+    path = tmp_path / "case.npz"
+    rods = {"rod": (np.zeros((2, 3, 7)), np.ones((2, 7)))}
+    save_recording(path, [0, 1], rods, {"link": [0.5, -2]})
+    assert list(load_recording(path)) == ["rod"]
+    np.testing.assert_array_equal(load_curves(path)["link"], [0.5, -2])
+    with pytest.raises(ValueError, match="link"):
+        save_recording(path, [0, 1], rods, {"link": [0.5]})
 
 
 def test_recording_rejects_element_radii(tmp_path):

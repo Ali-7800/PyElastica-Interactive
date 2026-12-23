@@ -22,6 +22,7 @@ from simulations.snake._scene import (
     path_object,
     rectangle,
     rgb,
+    square_around_disk,
     target_object,
 )
 
@@ -39,21 +40,45 @@ POLICIES = {
 
 
 def make_ground(court):
-    """Return the ground of a court. The pattern lies just above the rest."""
-    outside, inside = ISOTROPIC_GROUND, ANISOTROPIC_GROUND
-    if court in ("II", "IV"):
-        outside, inside = inside, outside
-    patterns = {
-        "I": [disk(3 * LENGTH, 0.001)],
-        "II": [disk(3 * LENGTH, 0.001)],
-        "III": [rectangle(-HALF, HALF, -3 * LENGTH, 3 * LENGTH, 0.001)],
-        "IV": [
-            rectangle(x * LENGTH, (x + 2) * LENGTH, -HALF, HALF, 0.001) for x in (-3, 1)
-        ],
-    }[court]
-    ground = [flat_mesh("ground", rectangle(-HALF, HALF, -HALF, HALF), outside)]
-    for i, corners in enumerate(patterns):
-        ground.append(flat_mesh(f"pattern_{i}", corners, inside))
+    """Return the ground of a court.
+
+    The regions lie side by side and do not overlap. If they did, a browser could not
+    tell from far away which one is on top, and would mix their colors.
+    """
+    edge = 3 * LENGTH
+    if court in ("I", "II"):
+        around, faces = square_around_disk(HALF, edge)
+        inside, outside = ANISOTROPIC_GROUND, ISOTROPIC_GROUND
+        if court == "II":
+            inside, outside = outside, inside
+        ground = [
+            flat_mesh("inside", disk(edge), inside),
+            flat_mesh("outside", around, outside, faces),
+        ]
+    elif court == "III":
+        ground = [
+            flat_mesh(f"region_{i}", rectangle(-HALF, HALF, y0, y1), color)
+            for i, (y0, y1, color) in enumerate(
+                [
+                    (-HALF, -edge, ISOTROPIC_GROUND),
+                    (-edge, edge, ANISOTROPIC_GROUND),
+                    (edge, HALF, ISOTROPIC_GROUND),
+                ]
+            )
+        ]
+    else:
+        ground = [
+            flat_mesh(f"region_{i}", rectangle(x0, x1, -HALF, HALF), color)
+            for i, (x0, x1, color) in enumerate(
+                [
+                    (-HALF, -edge, ANISOTROPIC_GROUND),
+                    (-edge, -LENGTH, ISOTROPIC_GROUND),
+                    (-LENGTH, LENGTH, ANISOTROPIC_GROUND),
+                    (LENGTH, edge, ISOTROPIC_GROUND),
+                    (edge, HALF, ANISOTROPIC_GROUND),
+                ]
+            )
+        ]
     return ground + grid_lines(HALF)
 
 

@@ -43,7 +43,7 @@ Open `index.html` to see the result. No server is needed.
    save_recording("simulations/my_group/my_case.npz", times, {"rod": (position, radius)})
    ```
 
-   PyElastica stores one radius per element, so interpolate it to the nodes first. A file can hold several rods. Other quantities over time, such as an energy, go in the optional `curves`, and `load_curves` reads them.
+   PyElastica stores one radius per element, so interpolate it to the nodes first. A file can hold several rods. Other quantities over time, such as an energy, go in the optional `quantities`, and `load_quantities` reads them.
 
 2. Write `simulations/my_group/my_case.py` with a function `build` that returns an `svt.Dashboard`. `simulations/self-contact/knot.py` is a short example. Code that several simulations share goes in a file whose name starts with an underscore.
 

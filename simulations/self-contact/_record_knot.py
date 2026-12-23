@@ -37,11 +37,17 @@ def main(example):
     node_radius = np.empty((radius.shape[0], radius.shape[1] + 1))
     node_radius[:, 1:-1] = (radius[:, 1:] + radius[:, :-1]) / 2
     node_radius[:, [0, -1]] = radius[:, [0, -1]]
+    # The pose that the controller leads the moving end to
+    target = [result["base_target"](time, None) for time in history["time"]]
+    quantities = {name: result[f"total_{name}"] for name in ("twist", "writhe", "link")}
+    quantities["orientation"] = history["orientation"]
+    quantities["target_position"] = [position for position, _ in target]
+    quantities["target_orientation"] = [orientation for _, orientation in target]
     save_recording(
         Path(__file__).with_name("knot.npz"),
         history["time"],
         {"rod": (np.asarray(history["position"]), node_radius)},
-        {name: result[f"total_{name}"] for name in ("twist", "writhe", "link")},
+        quantities,
     )
 
 

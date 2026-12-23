@@ -42,7 +42,7 @@ class Rod:
         return int(np.abs(self.times - time).argmin())
 
 
-def save_recording(path, times, rods, curves=None):
+def save_recording(path, times, rods, quantities=None):
     """Write rods that were recorded at the same times to an .npz file.
 
     Parameters
@@ -53,8 +53,9 @@ def save_recording(path, times, rods, curves=None):
     rods : dict
         Maps the name of each rod to its (position, radius), shaped as in `Rod`.
         PyElastica stores radii per element, so interpolate them to the points.
-    curves : dict, optional
-        Maps the names of other quantities to their values at `times`.
+    quantities : dict, optional
+        Maps the names of other quantities, such as an energy or an orientation,
+        to their values. The first axis of each must follow `times`.
     """
     times = np.asarray(times, dtype=np.float64)
     arrays = {"times": times}
@@ -63,11 +64,14 @@ def save_recording(path, times, rods, curves=None):
         # Single precision is far finer than what can be seen on screen
         arrays[f"{name}_position"] = rod.position.astype(np.float32)
         arrays[f"{name}_radius"] = rod.radius.astype(np.float32)
-    for name, values in (curves or {}).items():
-        values = np.asarray(values, dtype=np.float64)
-        if values.shape != times.shape:
-            raise ValueError(f"{name} needs one value per time, not {values.shape}")
-        arrays[f"{name}_curve"] = values
+    for name, values in (quantities or {}).items():
+        values = np.asarray(values)
+        if values.shape[:1] != times.shape:
+            raise ValueError(
+                f"the first axis of {name} must have {len(times)} times, "
+                f"not shape {values.shape}"
+            )
+        arrays[f"{name}_quantity"] = values.astype(np.float32)
     np.savez_compressed(path, **arrays)
 
 
@@ -85,9 +89,11 @@ def load_recording(path):
         }
 
 
-def load_curves(path):
-    """Return the curves in a file written by `save_recording`, by name."""
+def load_quantities(path):
+    """Return the other quantities in a file written by `save_recording`, by name."""
     with np.load(Path(path)) as file:
         return {
-            key[: -len("_curve")]: file[key] for key in file if key.endswith("_curve")
+            key[: -len("_quantity")]: file[key].astype(np.float64)
+            for key in file
+            if key.endswith("_quantity")
         }

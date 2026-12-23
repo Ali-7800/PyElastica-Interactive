@@ -32,15 +32,15 @@ def rgb(color):
     return [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
 
 
-def flat_mesh(name, corners, color):
-    """Return a flat, single-colored polygon at constant height, for the ground."""
+def flat_mesh(name, corners, color, faces=None):
+    """Return a flat, single-colored piece of ground.
+
+    Without `faces`, triangles of corner indices, `corners` is a convex polygon.
+    """
     corners = np.asarray(corners, dtype=float)
-    n = len(corners)
-    mesh = Mesh(
-        name,
-        vertices=corners.T,
-        faces_indices=np.array([[0, i, i + 1] for i in range(1, n - 1)]).T,
-    )
+    if faces is None:
+        faces = [[0, i, i + 1] for i in range(1, len(corners) - 1)]
+    mesh = Mesh(name, vertices=corners.T, faces_indices=np.array(faces).T)
     mesh.color = color
     mesh.finish.ambient = 0.35
     mesh.finish.phong = 0
@@ -51,13 +51,31 @@ def rectangle(x0, x1, y0, y1, z=0.0):
     return [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]
 
 
-def disk(radius, z=0.0, n=96):
+def disk(radius, n=96):
     angles = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    return [(radius * np.cos(a), radius * np.sin(a), z) for a in angles]
+    return [(radius * np.cos(a), radius * np.sin(a), 0) for a in angles]
 
 
-def grid_lines(half_size, z=0.002, width=0.008):
-    """Return lines one snake length apart."""
+def square_around_disk(half_size, radius, n=96):
+    """Return the corners and faces of a square that `disk` fills the hole of.
+
+    `n` must be a multiple of 8, for the square to have its corners.
+    """
+    inner = np.array(disk(radius, n))
+    outer = inner * half_size / np.abs(inner).max(axis=1, keepdims=True)
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces += [[i, n + i, n + j], [i, n + j, j]]
+    return np.concatenate([inner, outer]), faces
+
+
+def grid_lines(half_size, z=0.006, width=0.008):
+    """Return lines one snake length apart.
+
+    They are high enough above the ground for browsers to tell the two apart from
+    far away, and lower than the snakes.
+    """
     lines = []
     ticks = np.arange(-round(half_size / LENGTH), round(half_size / LENGTH) + 1)
     for i, tick in enumerate(ticks * LENGTH):

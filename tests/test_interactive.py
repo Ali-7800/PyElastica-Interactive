@@ -13,7 +13,12 @@ from interactive import (
     load_recording,
     save_recording,
 )
-from simulations.snake._scene import per_step, threshold_figure
+from simulations.snake._scene import (
+    disk,
+    per_step,
+    square_around_disk,
+    threshold_figure,
+)
 
 
 def test_recording_round_trip(tmp_path):
@@ -133,3 +138,13 @@ def test_raised_head_is_shaded():
     )
     shaded = [shape for shape in figure.layout.shapes if shape.type == "rect"]
     assert [(shape.x0, shape.x1) for shape in shaded] == [(1, 3)]
+
+
+def test_square_around_disk_leaves_a_hole_for_the_disk():
+    corners, faces = square_around_disk(2, 1)
+    a, b, c = corners[np.array(faces).T]
+    areas = np.cross(b - a, c - a)[:, 2] / 2
+    x, y, _ = np.array(disk(1)).T
+    hole = (x @ np.roll(y, -1) - y @ np.roll(x, -1)) / 2
+    assert (areas > 0).all()  # none is flipped, so none overlap
+    np.testing.assert_allclose(areas.sum() + hole, 16)

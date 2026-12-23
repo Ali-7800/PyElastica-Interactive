@@ -13,6 +13,7 @@ from interactive import (
     load_recording,
     save_recording,
 )
+from simulations.snake._scene import per_step, threshold_figure
 
 
 def test_recording_round_trip(tmp_path):
@@ -113,3 +114,22 @@ def test_every_simulation_is_built_and_listed(name):
     assert page.exists() and page.with_suffix(".py").exists()
     index = (build.ROOT / "index.html").read_text(encoding="utf-8")
     assert f'href="simulations/{name}.html"' in index
+
+
+def test_sensed_values_are_shown_once_per_undulation():
+    times = np.linspace(0, 3.5, 36)
+    values = np.floor(times + 1e-6)  # held from each update to the next
+    values[times < 0.99] = np.nan  # nothing was sensed yet
+    values[times > 2.51] = np.nan  # the snake has arrived
+    steps, shown = per_step(times, values)
+    np.testing.assert_allclose(steps, [1, 2])
+    np.testing.assert_allclose(shown, [1, 2])
+
+
+def test_raised_head_is_shaded():
+    times = np.arange(5.0)
+    figure = threshold_figure(
+        times, {"H": (times, "#000000")}, {"T": (2, "#000000")}, [0, 1, 1, 0, np.nan]
+    )
+    shaded = [shape for shape in figure.layout.shapes if shape.type == "rect"]
+    assert [(shape.x0, shape.x1) for shape in shaded] == [(1, 3)]

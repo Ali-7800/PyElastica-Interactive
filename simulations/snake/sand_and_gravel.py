@@ -1,4 +1,4 @@
-"""A snake that crosses sand and gravel to reach a target."""
+"""A snake that crosses sand and gravel to reach a target, as in Figure 5 of the paper."""
 
 from pathlib import Path
 
@@ -6,6 +6,7 @@ import numpy as np
 from svt import Dashboard, Sphere
 
 from interactive import load_gltf, load_recording, make_figure, make_scene, rod_object
+from simulations.snake._scene import PAPER
 
 ASSETS = Path(__file__).parents[2] / "assets"
 TARGET = np.array([-3.5, 1.5, 0.109])
@@ -62,8 +63,10 @@ def build():
 
     dashboard = Dashboard("Sand and Gravel")
     dashboard.add_text(
-        "A snake crosses sand and gravel to reach the red target. "
-        "Lengths are in the units of the simulation."
+        "A snake crosses gravel, with anisotropic friction, and sand, with isotropic "
+        "friction, to reach the red target. It uses policies that were learned on flat "
+        "ground, and picks and adapts them by what it senses. Lengths are in meters."
+        f"\n\nThis is the terrain of Figure 5 in {PAPER}, with another target."
     )
     dashboard.add_scene(scene, snake.times, title="Snake", width=12, height=560)
     dashboard.add_plot(

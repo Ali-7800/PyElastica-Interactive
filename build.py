@@ -19,7 +19,12 @@ SHARED = ROOT / "assets" / "dashboard"
 # with a function `build` that returns an `svt.Dashboard`.
 SECTIONS = {
     "Coiled Muscles": ["monocoil/passive", "monocoil/active"],
-    "Snake on 3D Terrains": ["snake/sand_and_gravel"],
+    "Snake Learning": [
+        "snake/homogeneous",
+        "snake/courts",
+        "snake/asphalt",
+        "snake/sand_and_gravel",
+    ],
     "Self-Contact": ["self-contact/knot"],
 }
 SIMULATIONS = [name for names in SECTIONS.values() for name in names]

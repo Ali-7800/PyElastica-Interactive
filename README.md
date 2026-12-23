@@ -55,10 +55,22 @@ Open `index.html` to see the result. No server is needed.
 
 The knot is PyElastica's own [KnotCase](https://github.com/GazzolaLab/PyElastica/tree/master/examples/KnotCase) example. `simulations/self-contact/_record_knot.py` runs that example as it is and saves its results. The command is at the top of the file. Then build `self-contact/knot`.
 
+## Recording the snakes again
+
+The pages under Snake Learning show the cases of [Zhang et al., Advanced Science (2026)](https://doi.org/10.1002/advs.79286). `simulations/snake/_record.py` runs them with the code and the learned policies of the paper, from [SnakeLearning](https://github.com/GazzolaLab/SnakeLearning). The commands are at the top of the file. Its cases are:
+
+| Case | Page | Figure |
+| --- | --- | --- |
+| `homogeneous` | `snake/homogeneous` | 2f |
+| `court_I` to `court_IV` | `snake/courts` | 3 |
+| `asphalt` | `snake/asphalt` | 4a, target 1 |
+
+`snake/sand_and_gravel` shows the terrain of Figure 5 with an earlier recording, which this script does not make.
+
 ## Updating SVT
 
 The version of SVT is the commit in `pyproject.toml`. Change it, run `uv lock`, and build all pages again.
 
 ## Credits
 
-The terrain models are by Jukka Alander (gravel) and valentinaferal (sand), under CC BY 4.0. See `assets/gravel/license.txt` and `assets/sand/license.txt`.
+The terrain models are by Jukka Alander (gravel), valentinaferal (sand) and B. Scans (asphalt), under CC BY 4.0. See `license.txt` in the folder of each in `assets`.

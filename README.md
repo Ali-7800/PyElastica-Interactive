@@ -70,6 +70,10 @@ The pages under Snake Learning show the cases of [Zhang et al., Advanced Science
 | `asphalt` | `snake/asphalt` | 4a, target 1 |
 | `sand_and_gravel` | `snake/sand_and_gravel` | 5, with stiffer gravel and another target |
 
+## Recording the continuum and muscular snakes again
+
+These are PyElastica's own [ContinuumSnakeCase](https://github.com/GazzolaLab/PyElastica/tree/master/examples/ContinuumSnakeCase) and [MuscularSnake](https://github.com/GazzolaLab/PyElastica/tree/master/examples/MuscularSnake) examples. `simulations/snake/_record_examples.py` runs them with their own parameters and saves their results. The muscular snake needs a small fix to run with the current PyElastica, which the script makes in memory and explains. The command is at the top of the file. Then build `snake/continuum_and_muscular`.
+
 ## Updating SVT
 
 The version of SVT is the commit in `pyproject.toml`. Change it, run `uv lock`, and build all pages again.

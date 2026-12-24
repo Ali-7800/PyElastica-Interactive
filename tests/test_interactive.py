@@ -1,3 +1,5 @@
+import importlib
+
 import numpy as np
 import plotly.graph_objects as go
 import pytest
@@ -6,6 +8,7 @@ from svt import Dashboard, Scene, Sphere
 
 import build
 from interactive import (
+    Rod,
     arrow_objects,
     export_dashboard,
     load_gltf,
@@ -148,3 +151,16 @@ def test_square_around_disk_leaves_a_hole_for_the_disk():
     hole = (x @ np.roll(y, -1) - y @ np.roll(x, -1)) / 2
     assert (areas > 0).all()  # none is flipped, so none overlap
     np.testing.assert_allclose(areas.sum() + hole, 16)
+
+
+def test_line_on_surface_stays_on_the_surface_of_a_twisted_rod():
+    module = importlib.import_module("simulations.self-contact.solenoid_and_plectoneme")
+    n_elements = 40
+    position = np.zeros((1, 3, n_elements + 1))
+    position[0, 1] = np.linspace(0, 1, n_elements + 1)
+    rod = Rod(np.zeros(1), position, np.full((1, n_elements + 1), 0.1))
+    angle = np.arange(n_elements)  # radians, almost 60 degrees per element
+    normal = np.array([[np.cos(angle), np.zeros(n_elements), np.sin(angle)]])
+    x, y, z = module.line_on_surface(rod, normal).position[0]
+    np.testing.assert_allclose(np.hypot(x, z), 0.1)
+    np.testing.assert_allclose(y[[0, -1]], [0.5 / n_elements, 1 - 0.5 / n_elements])

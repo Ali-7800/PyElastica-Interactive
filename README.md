@@ -55,6 +55,10 @@ Open `index.html` to see the result. No server is needed.
 
 The knot is PyElastica's own [KnotCase](https://github.com/GazzolaLab/PyElastica/tree/master/examples/KnotCase) example. `simulations/self-contact/_record_knot.py` runs that example as it is and saves its results. The command is at the top of the file. Then build `self-contact/knot`.
 
+## Recording the solenoid and the plectoneme again
+
+These are PyElastica's own [SolenoidsCase and PlectonemesCase](https://github.com/GazzolaLab/PyElastica/tree/master/examples/RodContactCase/RodSelfContact) examples. `simulations/self-contact/_record_twist.py` runs them as they are and saves their results. The command is at the top of the file. Then build `self-contact/solenoid_and_plectoneme`.
+
 ## Recording the snakes again
 
 The pages under Snake Learning show the cases of [Zhang et al., Advanced Science (2026)](https://doi.org/10.1002/advs.79286). `simulations/snake/_record.py` runs them with the code and the learned policies of the paper, from [SnakeLearning](https://github.com/GazzolaLab/SnakeLearning). The commands are at the top of the file. Its cases are:

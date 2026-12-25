@@ -26,7 +26,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
 ```bash
 uv run python build.py                           # build everything
 uv run python build.py snake/sand_and_gravel     # build one page
-uv run python build.py --serve monocoil/passive  # try one as a live SVT dashboard
+uv run python build.py --serve self-contact/knot  # try one as a live SVT dashboard
 uv run pytest                                    # run the tests
 ```
 

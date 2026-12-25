@@ -25,6 +25,7 @@ SECTIONS = {
         "snake/asphalt",
         "snake/sand_and_gravel",
     ],
+    "Slithering Snakes": ["snake/continuum_and_muscular"],
     "Self-Contact": ["self-contact/knot", "self-contact/solenoid_and_plectoneme"],
 }
 SIMULATIONS = [name for names in SECTIONS.values() for name in names]

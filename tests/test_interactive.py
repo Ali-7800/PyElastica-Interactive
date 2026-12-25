@@ -164,3 +164,13 @@ def test_line_on_surface_stays_on_the_surface_of_a_twisted_rod():
     x, y, z = module.line_on_surface(rod, normal).position[0]
     np.testing.assert_allclose(np.hypot(x, z), 0.1)
     np.testing.assert_allclose(y[[0, -1]], [0.5 / n_elements, 1 - 0.5 / n_elements])
+
+
+def test_curvature_of_a_circle_is_one_over_its_radius():
+    module = importlib.import_module("simulations.snake.continuum_and_muscular")
+    angle = np.linspace(0, 1, 101)
+    circle = np.array([[2 * np.cos(angle), 2 * np.sin(angle), 0 * angle]])
+    body = Rod(np.zeros(1), circle, np.full((1, 101), 0.1))
+    values, along = module.curvature(body)  # turns left
+    np.testing.assert_allclose(values, 0.5, rtol=1e-3)
+    np.testing.assert_allclose(along[[0, -1]], [0.01, 0.99])

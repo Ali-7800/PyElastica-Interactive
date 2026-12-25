@@ -18,7 +18,11 @@ SHARED = ROOT / "assets" / "dashboard"
 # The sections of the index. Each entry is a file in `simulations`, without .py,
 # with a function `build` that returns an `svt.Dashboard`.
 SECTIONS = {
-    "Coiled Muscles": ["monocoil/passive", "monocoil/active"],
+    "Coiled Muscles": [
+        "monocoil/passive",
+        "monocoil/active",
+        "antagonistic-muscles/antagonistic_arm",
+    ],
     "Snake Learning": [
         "snake/homogeneous",
         "snake/courts",

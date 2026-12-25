@@ -174,3 +174,30 @@ def test_curvature_of_a_circle_is_one_over_its_radius():
     values, along = module.curvature(body)  # turns left
     np.testing.assert_allclose(values, 0.5, rtol=1e-3)
     np.testing.assert_allclose(along[[0, -1]], [0.01, 0.99])
+
+
+def antagonistic_arm():
+    return importlib.import_module("simulations.antagonistic-muscles.antagonistic_arm")
+
+
+def test_crossing_of_passive_and_total_curves():
+    curves = {
+        "passive": {"strain": [0, 20], "stress": [0, 4]},
+        "total": {"strain": [-24, -4], "stress": [0, 4]},
+    }
+    np.testing.assert_allclose(antagonistic_arm().crossing(curves), [12, 2.4], 1e-3)
+
+
+@pytest.mark.parametrize("case", ["monocoil", "supercoil"])
+def test_muscles_stay_attached_to_the_forearm(case):
+    path = antagonistic_arm().HERE / f"{case}.npz"
+    rods, quantities = load_recording(path), load_quantities(path)
+    position = quantities["forearm_position"]
+    directors = quantities["forearm_directors"]
+    for muscle in ("biceps", "triceps"):
+        fibers = [rod for name, rod in rods.items() if name.startswith(muscle)]
+        end = np.mean([rod.position[..., 0] for rod in fibers], axis=0)
+        in_forearm = np.einsum("tij,tj->ti", directors, end - position)
+        # During the first frame, the joint pulls the end of the coil onto its axis
+        drift = in_forearm[1:] - in_forearm[1]
+        assert np.abs(drift).max() < 3e-4  # m, less than the radius of a fiber

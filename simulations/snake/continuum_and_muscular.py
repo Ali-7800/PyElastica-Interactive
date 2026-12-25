@@ -23,7 +23,7 @@ from simulations.snake._scene import BLUE, flat_mesh, legend, rectangle, rgb
 
 ORANGE = "#d9622b"
 RELAXED, PULLING = "#e3d3cf", "#c8323c"
-COLORS = {"continuum": BLUE, "muscular": ORANGE}
+COLORS = {"continuum": ORANGE, "muscular": BLUE}
 LENGTH = {"continuum": 0.35, "muscular": 1.0}  # m
 PERIOD = {"continuum": 2.0, "muscular": 1.0}  # s, of an undulation
 LANE = {"continuum": 0.3, "muscular": -0.3}  # body lengths to the side

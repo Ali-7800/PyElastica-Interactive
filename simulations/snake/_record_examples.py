@@ -2,20 +2,14 @@
 
 The parameters of the examples are used as they are. The continuum snake takes less
 than a minute, and the muscular snake about 20. continuum.npz and muscular.npz were
-recorded with PyElastica 920d29d. From the root of this repository, and the same with MuscularSnake/muscular_snake.py:
+recorded with PyElastica 7784690. From the root of this repository, and the same with
+MuscularSnake/muscular_snake.py:
 
 git clone https://github.com/GazzolaLab/PyElastica ../PyElastica
-git -C ../PyElastica checkout 920d29d62a9ad72f06d4941f7902eff92ef42287
+git -C ../PyElastica checkout 778469058b35ed5fe2807a2a65117024c364c1ce
 uv run --python 3.11 --with ../PyElastica \
     python simulations/snake/_record_examples.py \
     ../PyElastica/examples/ContinuumSnakeCase/run-continuum-snake.py
-
-At that commit the muscular snake stops with a TypeError before its first step: the
-joint between the muscles and the body, SurfaceJointSideBySide, hands its stiffness and
-damping to the constructor of ConnectionBase, which does not take them any more.
-`store_joint_constants` puts that constructor back, and changes nothing else.
-The first 3 s are then the same, within 0.04 mm, as with PyElastica 0.3.3.post1, where
-the example still ran.
 """
 
 import os
@@ -31,16 +25,6 @@ sys.path.insert(0, str(Path(__file__).parents[2]))
 from interactive import save_recording
 
 MUSCLE_START = 12  # the first element of each muscle that contracts
-
-
-def store_joint_constants():
-    from elastica.joint import ConnectionBase
-
-    def constructor(self, k, nu):
-        self.k = k
-        self.nu = nu
-
-    ConnectionBase.__init__ = constructor
 
 
 def run(example):
@@ -81,7 +65,6 @@ def record_continuum(example):
 
 
 def record_muscular(example):
-    store_joint_constants()
     result = run(example)
     rods = {}
     for i, history in enumerate(result["post_processing_dict_list"]):

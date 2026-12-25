@@ -2,7 +2,7 @@
 
 uv run python build.py                           # build everything
 uv run python build.py snake/sand_and_gravel     # build one page
-uv run python build.py --serve monocoil/passive  # try one as a live SVT dashboard
+uv run python build.py --serve self-contact/knot  # try one as a live SVT dashboard
 """
 
 import argparse
@@ -18,7 +18,9 @@ SHARED = ROOT / "assets" / "dashboard"
 # The sections of the index. Each entry is a file in `simulations`, without .py,
 # with a function `build` that returns an `svt.Dashboard`.
 SECTIONS = {
-    "Coiled Muscles": ["monocoil/passive", "monocoil/active"],
+    "Coiled Muscles": [
+        "antagonistic-muscles/antagonistic_arm",
+    ],
     "Snake Learning": [
         "snake/homogeneous",
         "snake/courts",

@@ -26,7 +26,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
 ```bash
 uv run python build.py                           # build everything
 uv run python build.py snake/sand_and_gravel     # build one page
-uv run python build.py --serve monocoil/passive  # try one as a live SVT dashboard
+uv run python build.py --serve self-contact/knot  # try one as a live SVT dashboard
 uv run pytest                                    # run the tests
 ```
 
@@ -73,6 +73,10 @@ The pages under Snake Learning show the cases of [Zhang et al., Advanced Science
 ## Recording the continuum and muscular snakes again
 
 These are PyElastica's own [ContinuumSnakeCase](https://github.com/GazzolaLab/PyElastica/tree/master/examples/ContinuumSnakeCase) and [MuscularSnake](https://github.com/GazzolaLab/PyElastica/tree/master/examples/MuscularSnake) examples. `simulations/snake/_record_examples.py` runs them with their own parameters and saves their results. The command is at the top of the file. Then build `snake/continuum_and_muscular`.
+
+## Recording the antagonistic muscles again
+
+The arms are those of Figure 5 of [Tsai et al., Advanced Science (2026)](https://doi.org/10.1002/advs.202521604). `simulations/antagonistic-muscles/_record.py` runs the examples of the paper's repository, [coiled-muscle-modeling](https://github.com/Ali-7800/coiled-muscle-modeling), with their own parameters. It records the arm with either kind of muscle, and the passive and active curves. The commands are at the top of the file. Then build `antagonistic-muscles/antagonistic_arm`. `forearm.stl` and the measured curves are from the same repository, and the paper's strokes in the bar chart are read off its Figure 5E.
 
 ## Updating SVT
 
